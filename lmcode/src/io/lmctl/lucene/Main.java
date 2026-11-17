@@ -74,6 +74,30 @@ public final class Main {
         host.registry.signatures().forEach(System.out::println);
         return 0;
       }
+      if (args.length == 3 && args[0].equals("--save-dslb")) {
+        InvocationResults results;
+        try {
+          results = InvocationResults.fromCommand(List.of(args[2]));
+        } catch (VmException e) {
+          return Reports.failureFrame("cli", e);
+        }
+        try {
+          results.select(0, host.registry, new ResultContract());
+          if (!results.dry()) {
+            Path target = Path.of(args[1]).toAbsolutePath();
+            if (target.getParent() != null) Files.createDirectories(target.getParent());
+            Files.copy(Path.of(args[2]), target, StandardCopyOption.REPLACE_EXISTING);
+          }
+          results.complete(0);
+          return results.writeFrame(System.out);
+        } catch (VmException e) {
+          results.fail(0, "run", e);
+          return results.writeFrame(System.out);
+        } catch (Exception e) {
+          results.fail(0, "run", VmException.host(Objects.toString(e.getMessage(), e.getClass().getSimpleName())));
+          return results.writeFrame(System.out);
+        }
+      }
       boolean dry = false, readonly = false;
       String file = null;
       if (args.length == 2 && args[0].equals("--lmcode")) file = args[1];
@@ -98,7 +122,7 @@ public final class Main {
               file = (String) params.get("program");
             } catch (Exception e) {
               System.out.println(
-                  Reports.errorJson(
+                  errorJson(
                       "cli",
                       new VmException("CLI_USAGE", "invalid JSON input: " + e.getMessage())));
               return 2;
@@ -112,12 +136,12 @@ public final class Main {
         }
       }
       if (file == null) {
-        System.out.println(Reports.errorJson("cli", new VmException("CLI_USAGE", USAGE)));
+        System.out.println(errorJson("cli", new VmException("CLI_USAGE", USAGE)));
         return 2;
       }
       if (readonly) {
         System.out.println(
-            Reports.errorJson(
+            errorJson(
                 "policy",
                 new VmException(
                     "READONLY",
@@ -128,20 +152,47 @@ public final class Main {
       host.registry.checkSchemaSignatures(host.schema());
       Program program = Program.load(bytes, host.schema(), host.registry);
       host.attach(bytes);
-      if (dry) return Reports.ok("{\"dryrun\":true,\"validated\":true}");
+      if (dry) return ok("{\"dryrun\":true,\"validated\":true}");
       phase = "run";
       program.run(new Context(), host.registry);
       // Close before reporting success, so cleanup errors cannot produce a second result line.
       host.close();
-      return Reports.ok(host.result());
+      return ok(host.result());
     } catch (VmException e) {
-      return Reports.error(phase, e);
+      return error(phase, e);
     } catch (Exception e) {
-      return Reports.error(
+      return error(
           phase,
           new VmException(
               phase.equals("load") ? "LOAD_IO" : "RUN_HOST",
               Objects.toString(e.getMessage(), e.getClass().getSimpleName())));
     }
+  }
+
+  private static void printlnLf(String line) {
+    byte[] b = (line + "\n").getBytes( java.nio.charset.StandardCharsets.UTF_8);
+    System.out.write(b, 0, b.length);
+    System.out.flush();
+  }
+
+  private static int ok(String resultJson) {
+    printlnLf("{\"ok\": true, \"result\": " + resultJson + "}");
+    return 0;
+  }
+
+  private static String errorJson(String phase, VmException e) {
+    return "{\"ok\": false, \"phase\": "
+        + Reports.escape(phase)
+        + ", \"code\": "
+        + Reports.escape(e.code)
+        + ", \"message\": "
+        + Reports.escape(e.getMessage())
+        + (e.line == null ? "" : ", \"line\": " + e.line + (e.column == null ? "" : ", \"column\": " + e.column))
+        + "}";
+  }
+
+  private static int error(String phase, VmException e) {
+    printlnLf(errorJson(phase, e));
+    return e.code.equals("APP_FAIL") ? 4 : 3;
   }
 }

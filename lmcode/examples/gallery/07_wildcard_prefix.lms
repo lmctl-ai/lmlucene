@@ -23,6 +23,7 @@ assert_true(found.has("2"), "expected document 2");
 assert_true(searcher.count(prefix_query("body", "test")) == 2, "test and tester");
 hits.emit("Single-character wildcard and direct prefix queries");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/07_wildcard_prefix.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/07_wildcard_prefix.dslb;
 if (r.code != 0) { print(r.stderr); }

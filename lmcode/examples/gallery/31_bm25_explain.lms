@@ -23,6 +23,7 @@ let unnormalized = searcher.search(query, 10);
 assert_true(abs(unnormalized.at(0).score() - unnormalized.at(1).score()) < 0.00001, "b=0 removes length penalty at equal term frequency");
 normalized.emit("default BM25");unnormalized.emit("without length normalization");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/31_bm25_explain.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/31_bm25_explain.dslb;
 if (r.code != 0) { print(r.stderr); }

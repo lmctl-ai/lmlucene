@@ -20,6 +20,7 @@ assert_true(result.has("empty") && !result.has("missing"), "empty versus absent"
 assert_true(searcher.count(term_query("note", "not indexed")) == 0, "stored field is not searchable");
 hits.emit("all stored values retain arrays");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/17_repeated_fields.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/17_repeated_fields.dslb;
 if (r.code != 0) { print(r.stderr); }

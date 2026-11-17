@@ -37,8 +37,9 @@ with tempfile.TemporaryDirectory(prefix='lmlucene-test-') as tmp:
         serial += 1
         source, bytecode = tmp / f'{serial}.lms', tmp / f'{serial}.dslb'
         schema = ROOT / 'lmcode/lucene.dsl.json'
-        source.write_text(f'p = _lmcode_ schema={json.dumps(str(schema))};\n{body}\nend _lmcode_\nsavedsl(p, {json.dumps(str(bytecode))});\n')
-        result = run([COMPILER, '--no-preflight', source], expected)
+        cmd = [*HOST, '--save-dslb', str(bytecode), '$DSLFILE']
+        source.write_text(f'p = _lmcode_ schema={json.dumps(str(schema))};\n{body}\nend _lmcode_\nassert(run_lmcode(p, {{command: {json.dumps(cmd)}}}).ok);\n')
+        result = run([COMPILER, source], expected)
         return bytecode, result
 
     def execute(body, expected=0):
@@ -101,6 +102,42 @@ with tempfile.TemporaryDirectory(prefix='lmlucene-test-') as tmp:
       assert_true(saved.at(0)=="alive","callback arena must not invalidate caller collections");'''
     assert execute(body)['ok']
     passed('nested callbacks use independent stdlib arenas')
+
+    rest_cli_body = '''@"--field"
+      fn opt_field(x:RestExchange)->void implements CliOption {
+        x.set("field", x.query("field"));
+      }
+      @"search"
+      fn cmd_search(x:RestExchange)->void implements CliCommand {
+        let d=memory_directory();let a=standard_analyzer();let w=index_writer(d,writer_config(a));
+        w.add(document().keyword("id","1",true).text("title","lucene rest cli",true));
+        w.add(document().keyword("id","2",true).text("body","other document",true));
+        let r=w.reader();let s=index_searcher(r);
+        let hits=s.search(term_query(x.get("field"),x.body()),10);
+        x.send("hits="+str(hits.total()));
+      }
+      @"/docs/:term"
+      fn get_docs(x:RestExchange)->void implements RestGet {
+        let d=memory_directory();let a=standard_analyzer();let w=index_writer(d,writer_config(a));
+        w.add(document().keyword("id","doc-1",true).text("title","hello "+x.param("term"),true));
+        let r=w.reader();let s=index_searcher(r);
+        let hits=s.search(term_query("title",x.param("term")),10);
+        x.send("id="+hits.at(0).document().get("id"));
+      }
+      rest_config("prefix","/api");
+      let out1=rest_cli(str_split("--field title search -- lucene"," "));
+      let out2=rest_cli(str_split("/api/docs/world"," "));
+      report("cli_search",out1);
+      report("rest_get",out2);
+      assert_true(out1=="hits=1","CliOption + CliCommand Lucene search");
+      assert_true(out2=="id=doc-1","RestGet :param Lucene search");'''
+    rest_cli_payload = execute(rest_cli_body)
+    assert rest_cli_payload['ok'], rest_cli_payload
+    assert rest_cli_payload['result']['details'] == [
+        {'label': 'cli_search', 'value': 'hits=1'},
+        {'label': 'rest_get', 'value': 'id=doc-1'},
+    ], rest_cli_payload
+    passed('standard REST and stateless CLI interfaces (CliOption, CliCommand, RestGet :param, rest_config, rest_cli)')
 
     rollback = tmp / 'rollback'
     prefix = f'let d=fs_directory({json.dumps(str(rollback))});let a=standard_analyzer();let w=index_writer(d,writer_config(a));'

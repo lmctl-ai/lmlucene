@@ -27,6 +27,7 @@ let hits = searcher.search(refined, 10);
 assert_true(hits.total() == 1 && hits.at(0).document().get("id") == "3", "two-dimension drilldown");
 hits.emit("2026 by Ada");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/25_facet_drilldown.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/25_facet_drilldown.dslb;
 if (r.code != 0) { print(r.stderr); }

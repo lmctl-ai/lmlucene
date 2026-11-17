@@ -21,6 +21,7 @@ assert_true(found.has("1"), "expected document 1");
 assert_true(found.has("2"), "expected document 2");
 hits.emit("Phrase proximity with slop");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/05_phrase_slop.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/05_phrase_slop.dslb;
 if (r.code != 0) { print(r.stderr); }

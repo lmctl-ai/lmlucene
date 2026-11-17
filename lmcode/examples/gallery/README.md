@@ -20,7 +20,7 @@ lmscript lmcode/examples/gallery/30_sam_ranking.lms
 Run the entire gallery using LMScript:
 
 ```sh
-lmscript --no-preflight lmcode/examples/run-gallery.lms
+lmscript lmcode/examples/run-gallery.lms
 ```
 
 Run the automated regression suite (original integration checks plus every

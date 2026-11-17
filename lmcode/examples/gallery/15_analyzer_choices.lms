@@ -16,6 +16,7 @@ standard.emit("standard");
 whitespace.emit("whitespace");
 keyword.emit("keyword");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/15_analyzer_choices.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/15_analyzer_choices.dslb;
 if (r.code != 0) { print(r.stderr); }

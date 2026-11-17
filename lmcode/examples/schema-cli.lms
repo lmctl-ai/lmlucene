@@ -1,6 +1,7 @@
 # Add $PWD/lmcode to PATH, then run from the repository root.
-# Like lmaws: import the published CLI schema and call a typed operation.
-import "../cli.schema.dev.json" as lucene;
+# Inspect the published CLI schema and call its JSON operation contract.
+cli_schema = json_parse(read_file("lmcode/cli.schema.dev.json"));
+assert(cli_schema.schema == "cli.schema.v1" && cli_schema.tool == "lmlucene");
 program = _lmcode_ schema="../lucene.dsl.json";
 let directory = memory_directory();
 let analyzer = standard_analyzer();
@@ -9,12 +10,12 @@ writer.add(document().text("body", "Lucene through a schema CLI", true));
 let reader = writer.reader();
 index_searcher(reader).search(term_query("body", "lucene"), 10).emit("schema CLI");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/schema-cli.dslb");
-result = lucene.run({program: "lmcode/build/schema-cli.dslb"});
-if (result.status == "simulated") {
-  print("Would execute the Lucene program");
-} else {
-  assert(result.status == "ok");
-  assert(result.result.ok);
-  print(result.result);
+payload = json_stringify({op: "run", params: {program: "lmcode/build/schema-cli.dslb"}});
+r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} run --input-json ${payload};
+if (r.code != 0) {
+  print(r.stderr);
 }
+assert(r.code == 0);
+print(r.stdout);

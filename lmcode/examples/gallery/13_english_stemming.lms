@@ -19,6 +19,7 @@ assert_true(searcher.count(term_query("body", "the")) == 0, "stop word removed")
 analyzer.tokens("body", "The runners are running").emit("English tokens");
 hits.emit("stemmed search");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/13_english_stemming.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/13_english_stemming.dslb;
 if (r.code != 0) { print(r.stderr); }

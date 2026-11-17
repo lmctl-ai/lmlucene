@@ -12,7 +12,7 @@ Windows executables requiring no JVM; see the [release guide](../durable-memory/
 ## Build and try
 
 Requirements: JDK 21+, Python 3, and `lmscript` with DSLB v6 entries
-(tested with `@lmctl-ai/lmctl` 0.2.444). Gradle downloads its own wrapper and
+(tested with `@lmctl-ai/lmctl` 0.2.482). Gradle downloads its own wrapper and
 dependencies. Run all commands from the repository root:
 
 ```sh
@@ -31,7 +31,7 @@ stemming, token positions, term vectors, lifecycle, sorting, pagination, facets,
 vector KNN, and SAM customization. Every example has assertions and source links.
 
 ```sh
-lmscript --no-preflight lmcode/examples/run-gallery.lms
+lmscript lmcode/examples/run-gallery.lms
 ```
 
 Persistent indexing and querying in separate processes:
@@ -120,6 +120,17 @@ avoid active-registry reentry and preserve the caller's collection arena.
 Callbacks cannot recursively open or operate Lucene resources. They can use
 lmcode's standard library, including its I/O functions: this is trusted code.
 
+## Standard REST and stateless CLI interfaces (`lmcode_std_v3`)
+
+The vendored `lmcode-java` runtime registers all 226 `lmcode_std_v3` signatures
+and supports the 10 standard REST and CLI interfaces (`RestGet`..`RestOptions`,
+`RestHandler`, `CliCommand`, `CliOption`), `:param` and `{param}` route
+templates, `rest_config`, `rest_route`, `rest_serve`, `rest_stop`, and
+`rest_cli(argv)`. Annotated `@"search"` (`CliCommand`), `@"--field"`
+(`CliOption`), and `@"/docs/:term"` (`RestGet`) handlers can build and query
+Lucene indexes directly via `rest_cli` or HTTP/1.1 stdio serving while sharing
+the host's active execution context through `Program.callIsolated()`.
+
 ## CLI schema, following lmaws
 
 The host publishes two distinct schemas:
@@ -179,7 +190,7 @@ the current surface. See [binding details](../durable-memory/gallery.md).
 ```sh
 ./lmcode/test.sh
 # Equivalent orchestration through LMScript:
-lmscript --no-preflight lmcode/test.lms
+lmscript lmcode/test.lms
 ```
 
 Integration tests use real Lucene and LMScript, temporary indexes, both SAM

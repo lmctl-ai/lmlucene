@@ -26,6 +26,7 @@ for (term in terms) {
 assert_true(seen == 1, "red found");
 assert_true(reader.term_vectors(0, "missing").len() == 0, "missing vector field");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/16_term_vectors.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/16_term_vectors.dslb;
 if (r.code != 0) { print(r.stderr); }

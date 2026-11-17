@@ -21,6 +21,7 @@ let after_delete = writer.reader();
 assert_true(after_delete.num_docs() == 0, "delete visible to new reader");
 index_searcher(after_delete).search(all_query(), 10).emit("after delete");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/18_update_delete.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/18_update_delete.dslb;
 if (r.code != 0) { print(r.stderr); }

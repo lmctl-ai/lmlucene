@@ -21,6 +21,7 @@ assert_true(tags.total() == 2, "dimension total counts documents, not labels");
 assert_true(tags.len() == 2 && tags.label(0) == "search" && tags.value(0) == 2, "top label");
 tags.emit("multi-valued tags");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/26_multivalued_facets.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/26_multivalued_facets.dslb;
 if (r.code != 0) { print(r.stderr); }

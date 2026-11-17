@@ -23,6 +23,7 @@ assert_true(all_authors.count("Ada") == 2 && all_authors.count("Ben") == 1, "glo
 assert_true(matched_authors.count("Ada") == 1 && matched_authors.count("Ben") == 1, "query-relative counts");
 all_authors.emit("all authors");matched_authors.emit("authors matching lucene");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/24_facet_counts.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/24_facet_counts.dslb;
 if (r.code != 0) { print(r.stderr); }

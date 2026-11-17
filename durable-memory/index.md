@@ -20,6 +20,9 @@ Start with [the host guide](../lmcode/README.md), then:
   the analysis, term-vector, sorting, pagination, facet and KNN bindings they use.
 - [Native releases](releases.md): five-platform GraalVM build/test/release gate,
   portable scripts, asset names, versioning and distribution requirements.
+- [Standard REST and CLI interfaces](std-rest-and-cli-interfaces.md): `lmcode_std_v3`
+  226-signature parity, `RestGet`..`RestOptions`, `RestHandler`, `CliCommand`,
+  `CliOption`, `:param` routes, `rest_config`, and `rest_cli`.
 
 ## Important invariants
 

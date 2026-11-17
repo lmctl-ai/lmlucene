@@ -22,6 +22,7 @@ assert_true(exclusive.total() == 1, "exclusive lower bound");
 inclusive.emit("inclusive dates");
 exclusive.emit("exclusive dates");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/10_lexical_ranges.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/10_lexical_ranges.dslb;
 if (r.code != 0) { print(r.stderr); }

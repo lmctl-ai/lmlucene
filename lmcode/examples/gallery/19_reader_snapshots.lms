@@ -18,6 +18,7 @@ assert_true(after.num_docs() == 2, "new reader sees additions without commit");
 index_searcher(before).search(all_query(), 10).emit("old snapshot");
 index_searcher(after).search(all_query(), 10).emit("new snapshot");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/19_reader_snapshots.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/19_reader_snapshots.dslb;
 if (r.code != 0) { print(r.stderr); }

@@ -18,6 +18,7 @@ let hits = index_searcher(reader).search(all_query(), 10);
 assert_true(hits.total() == 1 && hits.at(0).document().get("id") == "committed", "only committed document remains");
 hits.emit("after rollback");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/20_commit_rollback.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/20_commit_rollback.dslb;
 if (r.code != 0) { print(r.stderr); }

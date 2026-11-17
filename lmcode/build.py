@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / 'lmcode/build'
 
 def execute(argv, **kwargs):
+    kwargs.setdefault('stdin', subprocess.DEVNULL)
     return subprocess.run([str(a) for a in argv], cwd=ROOT, check=True, **kwargs)
 
 def java_argv():

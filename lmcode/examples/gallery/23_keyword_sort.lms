@@ -20,6 +20,7 @@ assert_true(hits.at(0).document().get("id") == "apple", "alphabetical first");
 assert_true(hits.at(2).document().get("id") == "zebra", "alphabetical last");
 hits.emit("name order");
 end _lmcode_
+fn savedsl(p, out) { assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]')), ["--save-dslb", out, "$DSLFILE"])}).ok); }
 savedsl(program, "lmcode/build/gallery/23_keyword_sort.dslb");
 r = system ${json_parse(env("LMLUCENE_ARGV", '["lmcode/lmlucene"]'))} --lmcode lmcode/build/gallery/23_keyword_sort.dslb;
 if (r.code != 0) { print(r.stderr); }
