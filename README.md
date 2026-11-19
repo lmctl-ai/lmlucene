@@ -2,6 +2,8 @@
 
 [![Build, test and publish](https://github.com/lmctl-ai/lmlucene/actions/workflows/release.yml/badge.svg)](https://github.com/lmctl-ai/lmlucene/actions/workflows/release.yml)
 
+Documentation: [Quick reference](https://www.lmctl.com/tools/lmlucene/) · [LLM skill](https://www.lmctl.com/tools/lmlucene/skill.html) · [Guide](https://www.lmctl.com/tools/lmlucene/guide.html) · [Reference](https://www.lmctl.com/tools/lmlucene/reference.html)
+
 Apache Lucene indexing and search from typed `_lmcode_` blocks inside LMScript.
 Expose Java Lucene objects, customize analysis and scoring with SAM rule entries,
 and run as a standalone GraalVM executable on Linux, macOS or Windows.
