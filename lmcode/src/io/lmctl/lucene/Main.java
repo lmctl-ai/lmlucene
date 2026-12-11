@@ -86,7 +86,7 @@ public final class Main {
           if (!results.dry()) {
             Path target = Path.of(args[1]).toAbsolutePath();
             if (target.getParent() != null) Files.createDirectories(target.getParent());
-            Files.copy(Path.of(args[2]), target, StandardCopyOption.REPLACE_EXISTING);
+            copyReplacing(Path.of(args[2]), target);
           }
           results.complete(0);
           return results.writeFrame(System.out);
@@ -194,5 +194,30 @@ public final class Main {
   private static int error(String phase, VmException e) {
     printlnLf(errorJson(phase, e));
     return e.code.equals("APP_FAIL") ? 4 : 3;
+  }
+
+  /** Replace-copy that tolerates transient Windows sharing violations on an existing target. */
+  private static void copyReplacing(Path source, Path target) throws java.io.IOException {
+    java.io.IOException last = null;
+    for (int attempt = 0; attempt < 5; attempt++) {
+      try {
+        Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+        return;
+      } catch (java.io.IOException e) {
+        last = e;
+        try {
+          Thread.sleep(200);
+        } catch (InterruptedException ie) {
+          Thread.currentThread().interrupt();
+          break;
+        }
+      }
+    }
+    try {
+      Files.write(target, Files.readAllBytes(source));
+    } catch (java.io.IOException e) {
+      e.addSuppressed(last);
+      throw e;
+    }
   }
 }
