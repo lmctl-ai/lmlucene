@@ -76,10 +76,16 @@ with tempfile.TemporaryDirectory(prefix='lmlucene-test-') as tmp:
         for _ in range(2):
             run([COMPILER, ROOT / 'lmcode/examples/index.lms', index.as_posix()])
     except AssertionError:
-        # Diagnostics for platform-specific failures: vary the path shape.
-        for label, candidate in (('no-space', tmp / 'plainindex'), ('relative', Path('lmcode/build/diag-index'))):
-            r = subprocess.run([str(COMPILER), str(ROOT / 'lmcode/examples/index.lms'), str(candidate)], cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=90)
-            print('DIAG', label, candidate, r.returncode, r.stdout[-300:], r.stderr[-300:], flush=True)
+        # Diagnostics for platform-specific failures: surface the host --save-dslb result.
+        source = (ROOT / 'lmcode/examples/index.lms').read_text()
+        marker = 'assert(run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", \'["lmcode/lmlucene"]\')), ["--save-dslb", out, "$DSLFILE"])}).ok);'
+        diag = ROOT / 'lmcode/examples/_diag_index.lms'
+        diag.write_text(source.replace(marker, 'let dr = run_lmcode(p, {command: concat(json_parse(env("LMLUCENE_ARGV", \'["lmcode/lmlucene"]\')), ["--save-dslb", out, "$DSLFILE"])}); print(json_stringify(dr)); assert(dr.ok);'))
+        try:
+            r = subprocess.run([str(COMPILER), str(diag), index.as_posix()], cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=90)
+            print('DIAG', r.returncode, r.stdout[-2000:], r.stderr[-500:], flush=True)
+        finally:
+            diag.unlink()
         raise
     payload = json.loads(run([COMPILER, ROOT / 'lmcode/examples/query.lms', index.as_posix(), 'lucene AND rules']).stdout)
     assert payload['result']['searches'][0]['total'] == 1
