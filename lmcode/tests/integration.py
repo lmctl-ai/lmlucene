@@ -72,8 +72,15 @@ with tempfile.TemporaryDirectory(prefix='lmlucene-test-') as tmp:
 
     # Forward slashes: backslashes in ARGV are interpolated into DSL string literals on Windows.
     index = tmp / 'persistent index with spaces'
-    for _ in range(2):
-        run([COMPILER, ROOT / 'lmcode/examples/index.lms', index.as_posix()])
+    try:
+        for _ in range(2):
+            run([COMPILER, ROOT / 'lmcode/examples/index.lms', index.as_posix()])
+    except AssertionError:
+        # Diagnostics for platform-specific failures: vary the path shape.
+        for label, candidate in (('no-space', tmp / 'plainindex'), ('relative', Path('lmcode/build/diag-index'))):
+            r = subprocess.run([str(COMPILER), str(ROOT / 'lmcode/examples/index.lms'), str(candidate)], cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=90)
+            print('DIAG', label, candidate, r.returncode, r.stdout[-300:], r.stderr[-300:], flush=True)
+        raise
     payload = json.loads(run([COMPILER, ROOT / 'lmcode/examples/query.lms', index.as_posix(), 'lucene AND rules']).stdout)
     assert payload['result']['searches'][0]['total'] == 1
     assert payload['result']['searches'][0]['hits'][0]['fields']['id'] == ['2']
