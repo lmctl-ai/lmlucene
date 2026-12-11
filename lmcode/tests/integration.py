@@ -70,10 +70,11 @@ with tempfile.TemporaryDirectory(prefix='lmlucene-test-') as tmp:
             assert payload['result']['rule_calls'] > 0
         passed(example + ' example, including normal LMScript preflight')
 
+    # Forward slashes: backslashes in ARGV are interpolated into DSL string literals on Windows.
     index = tmp / 'persistent index with spaces'
     for _ in range(2):
-        run([COMPILER, ROOT / 'lmcode/examples/index.lms', index])
-    payload = json.loads(run([COMPILER, ROOT / 'lmcode/examples/query.lms', index, 'lucene AND rules']).stdout)
+        run([COMPILER, ROOT / 'lmcode/examples/index.lms', index.as_posix()])
+    payload = json.loads(run([COMPILER, ROOT / 'lmcode/examples/query.lms', index.as_posix(), 'lucene AND rules']).stdout)
     assert payload['result']['searches'][0]['total'] == 1
     assert payload['result']['searches'][0]['hits'][0]['fields']['id'] == ['2']
     count = execute(f'let d=fs_directory({json.dumps(str(index))}); let r=directory_reader(d); assert_true(r.num_docs()==2,"idempotent update");')
